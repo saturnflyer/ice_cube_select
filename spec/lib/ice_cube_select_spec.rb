@@ -39,6 +39,10 @@ describe IceCubeSelect do
       expect(IceCube::Rule.from_hash(IceCube::Rule.weekly.to_hash)).to be_a(IceCube::WeeklyRule)
     end
 
+    it "returns nil for a JSON null payload" do
+      expect(IceCubeSelect.dirty_hash_to_rule("null")).to be_nil
+    end
+
     it "builds the anchored rule through dirty_hash_to_rule (JSON form payload)" do
       rule = IceCubeSelect.dirty_hash_to_rule(anchored_hash.to_json)
       expect(rule).to be_a(IceCube::AnchoredMonthlyRule)
