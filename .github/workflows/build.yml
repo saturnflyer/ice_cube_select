@@ -16,14 +16,20 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run still in progress for it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/Gemfile.rails-8.0
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
@@ -35,6 +41,7 @@ jobs:
   spec:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -44,13 +51,31 @@ jobs:
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/Gemfile.${{ matrix.gemfile }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: ${{ matrix.ruby-version }}
         bundler-cache: true
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps chromium
+    # The Playwright CLI and browser must match the version the bundled
+    # playwright-ruby-client was built for, so ask the gem which one that is.
+    - name: Find the Playwright version the Ruby client expects
+      id: playwright
+      run: echo "version=$(bundle exec ruby -rplaywright -e 'print Playwright::COMPATIBLE_PLAYWRIGHT_VERSION')" >> "$GITHUB_OUTPUT"
+    - name: Install the Playwright CLI
+      run: npm install --global playwright@${{ steps.playwright.outputs.version }}
+    - name: Cache the Playwright browser
+      id: playwright-browser
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium-headless-shell
+    # The specs run headless, so the headless shell is the only browser
+    # needed. The runner image already has the libraries it links against.
+    - name: Install the Playwright browser
+      if: steps.playwright-browser.outputs.cache-hit != 'true'
+      run: playwright install --only-shell chromium
     - name: Run tests
+      env:
+        PLAYWRIGHT_CLI_EXECUTABLE_PATH: playwright
       run: bundle exec rake

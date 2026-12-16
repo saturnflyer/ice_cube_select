@@ -4,7 +4,9 @@ require "capybara/playwright"
 Capybara.register_driver :playwright do |app|
   Capybara::Playwright::Driver.new(app,
     browser_type: :chromium,
-    headless: true)
+    headless: true,
+    # CI installs the CLI version the Ruby client expects and names it here.
+    playwright_cli_executable_path: ENV.fetch("PLAYWRIGHT_CLI_EXECUTABLE_PATH", "npx playwright"))
 end
 
 Capybara.default_driver = :rack_test
