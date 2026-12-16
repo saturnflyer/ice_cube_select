@@ -64,6 +64,8 @@ module IceCubeSelectHelper
       ar = [rule.to_s, rule.to_hash.to_json]
 
       if custom
+        # Not <<: ice_cube describes a rule with no extra conditions using a
+        # frozen string ("Daily").
         ar[0] += "*"
         ar << {"data-custom" => true}
       end
