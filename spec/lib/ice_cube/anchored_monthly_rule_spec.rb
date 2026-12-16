@@ -46,6 +46,33 @@ describe IceCube::AnchoredMonthlyRule do
     expect(got.map { |o| o.strftime("%m/%d") }).to eq %w[07/05 07/07 07/09]
   end
 
+  # ice_cube 0.17 calls next_time with three arguments; 0.18 adds increment:.
+  it "answers next_time with or without the increment keyword" do
+    rule = described_class.new(anchor_weekday: 6, anchor_ordinal: 1, day_offsets: [1, 3, 5, 8])
+    start = zone.local(2026, 7, 5, 18, 30)
+    from = zone.local(2026, 7, 6)
+    expected = zone.local(2026, 7, 7, 18, 30)
+
+    expect(rule.next_time(from, start, nil)).to eq expected
+    expect(rule.next_time(from, start, nil, increment: false)).to eq expected
+    expect(rule.next_time(from, start, nil, increment: true)).to eq expected
+  end
+
+  it "knows whether it occurs on a given time" do
+    rule = described_class.new(anchor_weekday: 6, anchor_ordinal: 1, day_offsets: [1, 3, 5, 8])
+    start = zone.local(2026, 7, 5, 18, 30)
+
+    expect(rule.on?(zone.local(2026, 7, 9, 18, 30), start)).to be true
+    expect(rule.on?(zone.local(2026, 7, 10, 18, 30), start)).to be false
+  end
+
+  it "is left out on an exception time" do
+    sched = schedule_for(zone.local(2026, 7, 5, 18, 30))
+    sched.add_exception_time(zone.local(2026, 7, 7, 18, 30))
+    got = sched.occurrences_between(zone.local(2026, 7, 1), zone.local(2026, 7, 31, 23, 59))
+    expect(got.map { |o| o.strftime("%m/%d") }).to eq %w[07/05 07/09 07/12]
+  end
+
   it "round-trips through to_hash/from_hash" do
     rule = described_class.new(anchor_weekday: 6, anchor_ordinal: 1, day_offsets: [1, 3, 5, 8])
     rebuilt = described_class.from_hash(rule.to_hash)
