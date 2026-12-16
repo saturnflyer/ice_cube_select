@@ -6,7 +6,7 @@ module IceCubeSelect
   def self.dirty_hash_to_rule(params)
     return params if params.is_a? IceCube::Rule
 
-    params = JSON.parse(params, quirks_mode: true) if params.is_a?(String)
+    params = JSON.parse(params) if params.is_a?(String)
     return nil if params.nil?
 
     params = params.symbolize_keys

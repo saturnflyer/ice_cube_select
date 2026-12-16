@@ -50,8 +50,10 @@ module IceCube
     # IceCube enumeration contract: the earliest occurrence at or after
     # `time` (and at or after the schedule's `start_time`), or nil when the
     # rule has terminated. Computed arithmetically rather than through the
-    # monthly interval spinner.
-    def next_time(time, start_time, closing_time)
+    # monthly interval spinner. ice_cube 0.18 probes rules with
+    # `increment: false` so that it only charges COUNT to the rule whose
+    # occurrence is emitted; this rule has no count, so the flag is ignored.
+    def next_time(time, start_time, closing_time, increment: true)
       from = (time < start_time) ? start_time : time
       month = Date.new(from.year, from.month, 1)
       # A match always exists within a couple of months; 24 is a safe bound.
