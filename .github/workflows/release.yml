@@ -11,7 +11,9 @@ on:
 
 jobs:
   release:
-    uses: SOFware/reissue/.github/workflows/shared-ruby-gem-release.yml@main
+    # Pinned to a commit, since this job can publish the gem: reissue's main
+    # as of 2026-12-13. Move the pin on purpose to pick up workflow changes.
+    uses: SOFware/reissue/.github/workflows/shared-ruby-gem-release.yml@b790f0ed8908a8c8de306fbf107041481d6688ab
     # The shared workflow has a different owner, so it only gets the
     # permissions given here.
     permissions:
