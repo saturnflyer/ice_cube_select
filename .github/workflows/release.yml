@@ -1,0 +1,27 @@
+name: Release gem to RubyGems.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test without publishing to RubyGems"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  release:
+    # Pinned to a commit, since this job can publish the gem: reissue's main
+    # as of 2026-12-13. Move the pin on purpose to pick up workflow changes.
+    uses: SOFware/reissue/.github/workflows/shared-ruby-gem-release.yml@b790f0ed8908a8c8de306fbf107041481d6688ab
+    # The shared workflow has a different owner, so it only gets the
+    # permissions given here.
+    permissions:
+      id-token: write
+      contents: write
+      pull-requests: write
+    # No ruby_version: the Gemfile requires the exact Ruby in .ruby-version,
+    # and the shared workflow reads that file when none is given.
+    with:
+      dry_run: ${{ inputs.dry_run }}
+      generate_checksum: true

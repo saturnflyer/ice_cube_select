@@ -243,7 +243,7 @@ GEM
       rbs (>= 4.0.0)
       tsort
     regexp_parser (2.12.0)
-    reissue (0.5.0)
+    reissue (0.5.2)
       rake
     reline (0.6.3)
       io-console (~> 0.5)
@@ -427,7 +427,7 @@ CHECKSUMS
   rbs (4.0.3) sha256=5a7bf70e2628549d9a1f44eae447b2cfe55968a9c60cfff52693a4bdcc020e14
   rdoc (8.0.0) sha256=03bf8c08a9639658855a0cfd77c0abca8325c227693f7f33f82957811348c469
   regexp_parser (2.12.0) sha256=35a916a1d63190ab5c9009457136ae5f3c0c7512d60291d0d1378ba18ce08ebb
-  reissue (0.5.0) sha256=8aadf49d4d18dbbf314d5ee3b200da74068be0c3b1eded49b01ebb8ce335518b
+  reissue (0.5.2) sha256=907f1b31fdfb2005ce828143eb41350efb6ba3f629f9331baf94a5a2f0f323e6
   reline (0.6.3) sha256=1198b04973565b36ec0f11542ab3f5cfeeec34823f4e54cebde90968092b1835
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
   rspec-core (3.13.6) sha256=a8823c6411667b60a8bca135364351dda34cd55e44ff94c4be4633b37d828b2d
